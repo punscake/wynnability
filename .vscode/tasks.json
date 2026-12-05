@@ -1,0 +1,23 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Get presets from Wynncraft API",
+            "type": "shell",
+            "command": "node getPresets.js ${input:classs}",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "classs",
+            "type": "pickString",
+            "description": "Which class?",
+            "options": ["all", "warrior", "shaman", "archer", "assassin", "mage"],
+            "default": "all"
+        }
+    ]
+}

@@ -359,7 +359,7 @@ export const codeDictionaryStyle = {
     'o' : 'fst-italic',
 };
 export const minecraftDelimiters = {'§' : true, '&' : true};
-export const preferredDelimiter = '§';
+export const preferredDelimiter = '&';
 
 export function splitByColorFormats(string) {
 

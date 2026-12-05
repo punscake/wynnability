@@ -128,7 +128,7 @@ const ARCHETYPEPOINTSREQUIRED_LOWER = 0;
 const ARCHETYPEPOINTSREQUIRED_UPPER = 420;
 const ARCHETYPEPOINTSREQUIRED_INPUTID = 'archetypePointsRequiredInput';
 utils.enforceMinMax(ARCHETYPEPOINTSREQUIRED_INPUTID, ARCHETYPEPOINTSREQUIRED_LOWER, ARCHETYPEPOINTSREQUIRED_UPPER);
-class Ability
+export class Ability
 {   
     /**
      * Top-most text
@@ -254,7 +254,7 @@ class Ability
 }
 
 const NUMOFVARIANTS = 4;
-class TravelNode {
+export class TravelNode {
     /**
      * up : empty/0 means unconnected, 1 means connected, 2 means allocated
      * @var int
@@ -335,13 +335,13 @@ class TravelNode {
 }
 
 const MAXABILITYPOINTS_LOWER = 1;
-const MAXABILITYPOINTS_DEFAULT = 45;
+const MAXABILITYPOINTS_DEFAULT = 50;
 const MAXABILITYPOINTS_UPPER = 1984;
 const MAXABILITYPOINTS_INPUTID = 'maxAbilityPoints';
 utils.enforceMinMax(MAXABILITYPOINTS_INPUTID, MAXABILITYPOINTS_LOWER, MAXABILITYPOINTS_UPPER);
 
 const PAGES_LOWER = 1;
-const PAGES_DEFAULT = 7;
+const PAGES_DEFAULT = 9;
 const PAGES_UPPER = 30;
 const PAGES_INPUTID = 'treePages';
 utils.enforceMinMax(PAGES_INPUTID, PAGES_LOWER, PAGES_UPPER);
@@ -374,13 +374,13 @@ class Properties {
      * Maximum ability points unsigned
      * @var int
      */
-    maxAbilityPoints = 45;
+    maxAbilityPoints = 50;
 
     /**
      * Number of vertical ability tree pages unsigned
      * @var int
      */
-    pages = 7;
+    pages = 9;
 
     /**
      * Number of horizontal ability tree pages unsigned
@@ -416,7 +416,7 @@ class Properties {
      * Whether to use extra ability icons
      * @var bool
      */
-    useAlternativeAbilityIcons = false;
+    useAlternativeAbilityIcons = true;
 
     /**
      * Whether to enforce L shaped allocation (how it works in-game)
@@ -424,7 +424,7 @@ class Properties {
      */
     strictAllocation = true;
 
-    constructor({classs = Object.keys(classDictionary)[0], maxAbilityPoints = MAXABILITYPOINTS_DEFAULT, loopTree = false, pages = PAGES_DEFAULT, horizontalPages = HORIZONTAL_PAGES_DEFAULT, rowsPerPage = ROWSPERPAGE_DEFAULT, pagesDisplayed = PAGESDISPLAYED_DEFAULT, bTravesableUp = false, useAlternativeAbilityIcons = false, strictAllocation = true} = {}) {
+    constructor({classs = Object.keys(classDictionary)[0], maxAbilityPoints = MAXABILITYPOINTS_DEFAULT, loopTree = false, pages = PAGES_DEFAULT, horizontalPages = HORIZONTAL_PAGES_DEFAULT, rowsPerPage = ROWSPERPAGE_DEFAULT, pagesDisplayed = PAGESDISPLAYED_DEFAULT, bTravesableUp = false, useAlternativeAbilityIcons = true, strictAllocation = true} = {}) {
         
         this.classs = Object.keys(classDictionary).includes(String(classs)) ? String(classs) : Object.keys(classDictionary)[0];
 
@@ -476,7 +476,7 @@ const RESPONSETIMEOUT = 5000;
 const EDITPATHTEMPCLASS = 'cell-edit-temp-element';
 const MAXSELECTEDCELLS = 40;
 const CELLIDPREFIX = 'cell-';
-const COLUMNS = 9;
+export const COLUMNS = 9;
 
 export class BaseTree
 {
@@ -837,7 +837,7 @@ export class BaseTree
             console.log('Fetch request timed out');
           }, RESPONSETIMEOUT);
 
-        fetch(`presets/base/${classSelect.value}.json`, {
+        fetch(`presets/api/${classSelect.value}.json`, {
 
             signal,
             cache: 'no-store',
@@ -1044,7 +1044,7 @@ export class BaseTree
         
         if (oldname == "") {
             
-            this.archetypes.push(newname);
+            this.addArchetype(newname);
             this.saveState(`Added archetype: ${utils.minecraftToHTML(newname)}`);
             
         } else {
@@ -1058,6 +1058,10 @@ export class BaseTree
         
         this.renderArchetypes();
 
+    }
+
+    addArchetype(archetype = "") {
+        this.archetypes.push(archetype);
     }
 
     deleteArchetype(name) {
@@ -1303,7 +1307,7 @@ export class BaseTree
 
         let result = '';
 
-        if (ability.type == 'skill')
+        if (ability.type == 'skill' || ability.type == 'magenta')
             result = `
                 <div class="abilityName">${utils.minecraftToHTML(ability.name)}</div>
                 ${utils.minecraftToHTML(ability.description)}<br><br>`;
@@ -1550,14 +1554,7 @@ export class BaseTree
         
         if (this.abilities[abilityID] == null) {
 
-            let maxId = Object.keys(this.abilities).length + 1;
-            for (abilityID = 1; abilityID <= maxId; abilityID++) {
-                if (this.abilities[abilityID] == null)
-                    break;
-            }
-
-            this.abilities[abilityID] = newAbility;
-            //nameInputElement.abilityId = abilityID;
+            this.addAbility(newAbility);
 
             this.saveState(`Added ability: ${utils.minecraftToHTML(nameInputElement.value)}`);
 
@@ -1573,6 +1570,20 @@ export class BaseTree
         this.renderAbilities();
         this.renderArchetypes();
         this.renderTree();
+    }
+
+    addAbility(newAbility = new Ability({})) {
+
+        let maxId = Object.keys(this.abilities).length + 1;
+        let abilityID = 1;
+        for (abilityID; abilityID <= maxId; abilityID++) {
+            if (this.abilities[abilityID] == null)
+                break;
+        }
+
+        this.abilities[abilityID] = newAbility;
+
+        return abilityID;
     }
 
     deleteAbility(abilityID = -1) {
