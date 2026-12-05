@@ -290,9 +290,13 @@ export const codeDictionaryClassSymbols = {
 
     'puppet' : '&6⚘',
     'whipped' : '&6⇶',
-    'awakened' : '&f♚',
     'bloodpool' : '&4⚕',
     'bleeding' : '&c',
+    
+    'lunatic' : '&#F4557D',
+    'heretic' : '&j',
+    'fanatic' : '&#FFC251',
+    'awakened' : '&f♚',
 
     'old clones' : '&5',
     'marked' : '&c✜',
