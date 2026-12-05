@@ -25,27 +25,6 @@ const altAbilityIconDictionary = {
 }
 const altAbilityIconPlaceholder = 'magenta';
 
-const codeDictionaryGenericSymbols = {
-    '§b✺' : 'mana',
-
-    '§c⚔' : 'damage',
-    '§6✣' : 'neuteral',
-    '§2✤' : 'earth',
-    '§e✦' : 'thunder',
-    '§b❉' : 'water',
-    '§c✹' : 'fire',
-    '§f❋' : 'air',
-
-    '§e✧' : 'effect',
-    '§d⌛' : 'duration',
-    '§3☀' : 'AoE',
-    '§a➼' : 'range',
-    '§3⌚' : 'cooldown',
-    '§d❤' : 'heal',
-    '§c⬣' : 'blindness',
-    '§c⬤' : 'slowness',
-};
-
 const websiteUsesDifferentSymbolsGrraah = {
     'ue007' : '✺',
 
@@ -78,9 +57,9 @@ const websiteUsesDifferentSymbolsGrraah = {
     'ue037' : '✧',
     'ue025' : '💢',
 
-    'ue024' : '',
-    'ue22' : '',
-    'ue023' : '☠',
+    'ue022' : '',
+    'ue023' : '',
+    'ue024' : '',
     'ue020' : '⚕',
     'ue031' : '',
 
@@ -92,41 +71,10 @@ const websiteUsesDifferentSymbolsGrraah = {
     'ue03a' : '',
     'ue03c' : '',
     'ue043' : '',
-    'ue03b' : '',
+    'ue03b' : '',
+    'ue03d' : '',
     'ue03e' : '',
     'ueo3f' : '',
-};
-
-const codeDictionaryClassSymbols = {
-    '§e➽' : 'focus',
-
-    '§b≈' : 'winded',
-    '§3➲' : 'dilation',
-
-    '§a❁' : 'resistance',
-    '§4☠' : 'corrupted',
-    '§c✃' : 'armorbreak',
-    '§6✧' : 'sacred',
-    '§4💢' : 'provoke',
-    '§b☗' : 'invincibility',
-
-    '§6⚘' : 'puppet',
-    '§6⇶' : 'whipped',
-    '§f♚' : 'awakened',
-    '§4⚕' : 'bloodpool',
-    '§c' : 'bleeding',
-
-    '§5' : 'old clones',
-    '§c✜' : 'marked',
-    '§#c267f7' : 'mirror clone',
-    '§#f5cfff' : 'mirage clone',
-    '§#d84c4c' : 'shadow clone',
-    '§#6afa65' : 'tricks',
-    '§#e1dca4' : 'confused',
-    '§#94a771' : 'contaminated',
-    '§#ff8e8e' : 'enkindled',
-    '§#eb3dfe' : 'noxious',
-    '§#a1fad9' : 'drained',
 };
 
 const codeDictionaryColor = {
