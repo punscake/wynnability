@@ -140,12 +140,13 @@ function convertSymbol(match, escaped) {
 }
 
 /**
- * Converts the formatting codes of a single opening <span> tag
+ * Reads the formatting codes of a single opening <span> tag
+ * @returns {{color : string, formats : string}}
  */
-function convertOpeningSpan(tag) {
+function parseOpeningSpan(tag) {
     const styleMatch = tag.match(/style\s*=\s*(['"])(.*?)\1/i);
     if (styleMatch == null)
-        return '';
+        return { color : '', formats : '' };
 
     let color = '';
     let formats = '';
@@ -180,22 +181,78 @@ function convertOpeningSpan(tag) {
         }
     }
 
-    // Color first: in minecraft formatting a color code resets styles
-    return color + formats;
+    return { color : color, formats : formats };
 }
 
+// A tag, a run of text, or a lone '<' that does not start a tag
+const TOKEN_REGEX = /<\/?[a-zA-Z][^>]*>|[^<]+|</g;
+// Text that a reset color can not be placed after: anything other than spaces and symbols
+const WORD_REGEX = /[\p{L}\p{N}]/u;
+
 /**
- * Converts html of a single line (no line breaks) to minecraft formatting
+ * Converts html of a single line (no line breaks) to minecraft formatting.
+ * In minecraft formatting a color code clears styles and decorations, so it is used in place of a closing </span>:
+ * when a span with styles or decorations closes, the next color code is moved to right after its text, before any spaces or symbols.
+ * If words follow before any color is set, the color of the span they are in is set again there instead.
  */
 function convertLine(html) {
-    let result = html.replace(TAG_REGEX, tag => {
-        if (/^<span\b/i.test(tag))
-            return convertOpeningSpan(tag);
-        return '';
-    });
+    let result = '';
 
-    result = decodeEntities(result);
-    result = result.replace(SYMBOL_REGEX, convertSymbol);
+    /** @type {{color : string, formats : string}[]} open spans, innermost last */
+    const openSpans = [];
+
+    // Where the color that ends the last styled span goes, null when no styled span is waiting for one
+    let resetAt = null;
+    // Styles and decorations of the spans still open around the styled span: the reset color clears them too, so they are set again after it
+    let resetFormats = '';
+
+    const inheritedColor = () => openSpans.findLast(span => span.color != '')?.color ?? '';
+
+    const placeReset = color => {
+        // With no color to set there is no way to end the styles, they carry on
+        if (color != '')
+            result = result.substring(0, resetAt) + color + resetFormats + result.substring(resetAt);
+        resetAt = null;
+    };
+
+    for (const [token] of html.matchAll(TOKEN_REGEX)) {
+
+        if (/^<span\b/i.test(token)) {
+            const span = parseOpeningSpan(token);
+
+            if (resetAt != null && span.color != '') {
+                placeReset(span.color);
+                result += span.formats;
+            } else {
+                // A styled span without a color would pick up the styles still waiting to be ended
+                if (resetAt != null && span.formats != '')
+                    placeReset(inheritedColor());
+                // Color first: in minecraft formatting a color code resets styles
+                result += span.color + span.formats;
+            }
+
+            openSpans.push(span);
+            continue;
+        }
+
+        if (/^<\/span\b/i.test(token)) {
+            const span = openSpans.pop();
+            if (span != null && span.formats != '') {
+                resetAt = result.length;
+                resetFormats = openSpans.map(openSpan => openSpan.formats).join('');
+            }
+            continue;
+        }
+
+        // Other tags are dropped
+        if (/^<\/?[a-zA-Z]/.test(token))
+            continue;
+
+        const text = decodeEntities(token).replace(SYMBOL_REGEX, convertSymbol);
+        if (resetAt != null && WORD_REGEX.test(text))
+            placeReset(inheritedColor());
+        result += text;
+    }
 
     return result;
 }
