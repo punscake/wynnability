@@ -57,24 +57,7 @@ const websiteUsesDifferentSymbolsGrraah = {
     'ue037' : '✧',
     'ue025' : '💢',
 
-    'ue022' : '',
-    'ue023' : '',
-    'ue024' : '',
     'ue020' : '⚕',
-    'ue031' : '',
-
-    'ue030' : '',
-    'ue019' : '✜',
-    'ue040' : '',
-    'ue041' : '',
-    'ue042' : '',
-    'ue03a' : '',
-    'ue03c' : '',
-    'ue043' : '',
-    'ue03b' : '',
-    'ue03d' : '',
-    'ue03e' : '',
-    'ueo3f' : '',
 };
 
 const codeDictionaryColor = {
@@ -135,8 +118,10 @@ function decodeEntities(text) {
 function convertSymbol(match, escaped) {
     const key = 'u' + (escaped ?? match.codePointAt(0).toString(16)).toLowerCase();
     const replacement = websiteUsesDifferentSymbolsGrraah[key];
-    // Unmapped symbols, and ones whose replacement hasn't been filled in yet, are left as they are
-    return replacement ? replacement : match;
+    if (replacement)
+        return replacement;
+    // Unmapped symbols are kept as the symbol itself, never as the written out "\ue..."
+    return escaped == null ? match : String.fromCodePoint(parseInt(escaped.substring(1), 16));
 }
 
 /**
@@ -320,17 +305,13 @@ function convertDescription(abilityJSON, archetypes) {
         lines.splice(cutFrom, archetypeLineIndex - cutFrom + 1);
     }
 
-    let linesToRemove = 1;
+    // The description ends with the requirements block, and before it the "Unlocking will block" block if the ability has locks,
+    // each starting with an empty line. Requirements don't map to lines one to one (COMBAT_LEVEL has none, NODE has one per ability), so the blocks are cut at their empty lines instead of by counting
+    const removeLastBlock = () => lines.splice(Math.max(0, lines.findLastIndex(line => plainText(line.html) == '')));
 
-    const locks = abilityJSON.locks;
-    if (locks != null)
-        linesToRemove += 2 + (Array.isArray(locks) ? locks.length : 1);
-
-    const requirements = abilityJSON.requirements;
-    if (requirements != null && typeof requirements === 'object')
-        linesToRemove += Object.keys(requirements).length;
-
-    lines.splice(Math.max(0, lines.length - linesToRemove));
+    removeLastBlock();
+    if (toArray(abilityJSON.locks).length > 0)
+        removeLastBlock();
 
     return {
         description : lines.map(line => line.text).join('\n'),
