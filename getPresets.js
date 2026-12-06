@@ -52,7 +52,7 @@ const websiteUsesDifferentSymbolsGrraah = {
     'ue013' : '➲',
 
     'ue012' : '❁',
-    'ue02a' : '☠',
+    'ue018' : '☠',
     'ue015' : '✃',
     'ue037' : '✧',
     'ue025' : '💢',
